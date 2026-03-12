@@ -1,15 +1,18 @@
+//go:build integration
+
 package test
 
 import (
-	ltesting "testing"
+	"context"
+	"testing"
 
-	lsnetworkSvcV2 "github.com/vngcloud/vngcloud-go-sdk/v2/vngcloud/services/network/v2"
+	networkv2 "danny.vn/gnode/services/network/v2"
 )
 
-func TestGetSubnetByIdSuccess(t *ltesting.T) {
+func TestGetSubnetByIDSuccess(t *testing.T) {
 	vngcloud := validSdkConfig()
-	opt := lsnetworkSvcV2.NewGetSubnetByIdRequest(getValueOfEnv("NETWORK_ID"), getValueOfEnv("SUBNET_ID"))
-	network, err := vngcloud.VServerGateway().V2().NetworkService().GetSubnetById(opt)
+	opt := networkv2.NewGetSubnetByIDRequest(getValueOfEnv("NETWORK_ID"), getValueOfEnv("SUBNET_ID"))
+	network, err := vngcloud.Network.GetSubnetByID(context.Background(), opt)
 
 	if err != nil {
 		t.Fatalf("Expect error to be nil but got %+v", err)
@@ -23,19 +26,19 @@ func TestGetSubnetByIdSuccess(t *ltesting.T) {
 	t.Log("PASS")
 }
 
-func TestUpdateSubnetById(t *ltesting.T) {
+func TestUpdateSubnetByID(t *testing.T) {
 	vngcloud := validSdkConfig()
-	updateBody := lsnetworkSvcV2.UpdateSubnetBody{
+	updateBody := networkv2.UpdateSubnetBody{
 		Name: "subnet-1",
 		CIDR: "10.30.0.0/24",
-		SecondarySubnetRequests: []lsnetworkSvcV2.SecondarySubnetUpdateBody{
+		SecondarySubnetRequests: []networkv2.SecondarySubnetUpdateBody{
 			{Name: "subnet3", CIDR: "10.30.6.0/24"},
 			{Name: "subnet2", CIDR: "10.30.7.0/24"},
 		},
 	}
 
-	opt := lsnetworkSvcV2.NewUpdateSubnetByIdRequest(getValueOfEnv("NETWORK_ID"), getValueOfEnv("SUBNET_ID"), &updateBody)
-	network, err := vngcloud.VServerGateway().V2().NetworkService().UpdateSubnetById(opt)
+	opt := networkv2.NewUpdateSubnetByIDRequest(getValueOfEnv("NETWORK_ID"), getValueOfEnv("SUBNET_ID"), &updateBody)
+	network, err := vngcloud.Network.UpdateSubnetByID(context.Background(), opt)
 
 	if err != nil {
 		t.Fatalf("Expect error to be nil but got %+v", err)

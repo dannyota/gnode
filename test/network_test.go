@@ -1,15 +1,18 @@
+//go:build integration
+
 package test
 
 import (
-	ltesting "testing"
+	"context"
+	"testing"
 
-	lsnetworkSvcV2 "github.com/vngcloud/vngcloud-go-sdk/v2/vngcloud/services/network/v2"
+	networkv2 "danny.vn/gnode/services/network/v2"
 )
 
-func TestGetNetworkByIdFailure(t *ltesting.T) {
+func TestGetNetworkByIDFailure(t *testing.T) {
 	vngcloud := validSdkConfig()
-	opt := lsnetworkSvcV2.NewGetNetworkByIdRequest("net-4f35f173-e0fe-4202-9c2b-5121b558bcd2")
-	network, err := vngcloud.VServerGateway().V2().NetworkService().GetNetworkById(opt)
+	opt := networkv2.NewGetNetworkByIDRequest("net-4f35f173-e0fe-4202-9c2b-5121b558bcd2")
+	network, err := vngcloud.Network.GetNetworkByID(context.Background(), opt)
 
 	if err == nil {
 		t.Errorf("Expect error not to be nil but got nil")
@@ -23,10 +26,10 @@ func TestGetNetworkByIdFailure(t *ltesting.T) {
 	t.Log("PASS")
 }
 
-func TestGetNetworkByIdSuccess(t *ltesting.T) {
+func TestGetNetworkByIDSuccess(t *testing.T) {
 	vngcloud := validSdkConfig()
-	opt := lsnetworkSvcV2.NewGetNetworkByIdRequest("net-4f35f173-e0fe-4202-9c2b-5121b558bcd3")
-	network, err := vngcloud.VServerGateway().V2().NetworkService().GetNetworkById(opt)
+	opt := networkv2.NewGetNetworkByIDRequest("net-4f35f173-e0fe-4202-9c2b-5121b558bcd3")
+	network, err := vngcloud.Network.GetNetworkByID(context.Background(), opt)
 
 	if err != nil {
 		t.Fatalf("Expect error to be nil but got %+v", err)

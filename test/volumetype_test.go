@@ -1,15 +1,18 @@
+//go:build integration
+
 package test
 
 import (
-	ltesting "testing"
+	"context"
+	"testing"
 
-	lsvolume "github.com/vngcloud/vngcloud-go-sdk/v2/vngcloud/services/volume/v1"
+	volumev1 "danny.vn/gnode/services/volume/v1"
 )
 
-func TestGetVolumeTypeFailure(t *ltesting.T) {
+func TestGetVolumeTypeFailure(t *testing.T) {
 	vngcloud := validSdkConfig()
-	opt := lsvolume.NewGetVolumeTypeByIdRequest("fake-id")
-	volume, sdkerr := vngcloud.VServerGateway().V1().VolumeService().GetVolumeTypeById(opt)
+	opt := volumev1.NewGetVolumeTypeByIDRequest("fake-id")
+	volume, sdkerr := vngcloud.VolumeV1.GetVolumeTypeByID(context.Background(), opt)
 	if sdkerr == nil {
 		t.Fatalf("Expect error but got nil")
 	}
@@ -22,10 +25,10 @@ func TestGetVolumeTypeFailure(t *ltesting.T) {
 	t.Log("PASS")
 }
 
-func TestGetVolumeTypeSuccess(t *ltesting.T) {
+func TestGetVolumeTypeSuccess(t *testing.T) {
 	vngcloud := validSdkConfig()
-	opt := lsvolume.NewGetVolumeTypeByIdRequest("vtype-2fc64a6c-38e3-4f08-93a5-18018cb3ab23")
-	volume, sdkerr := vngcloud.VServerGateway().V1().VolumeService().GetVolumeTypeById(opt)
+	opt := volumev1.NewGetVolumeTypeByIDRequest("vtype-2fc64a6c-38e3-4f08-93a5-18018cb3ab23")
+	volume, sdkerr := vngcloud.VolumeV1.GetVolumeTypeByID(context.Background(), opt)
 
 	if sdkerr != nil {
 		t.Fatalf("Expect nil but got %v", sdkerr)
@@ -39,33 +42,45 @@ func TestGetVolumeTypeSuccess(t *ltesting.T) {
 	t.Log("PASS")
 }
 
-func TestGetDefaultVolumeType(t *ltesting.T) {
+func TestGetDefaultVolumeType(t *testing.T) {
 	vngcloud := validSdkConfig()
-	volType, sdkerr := vngcloud.VServerGateway().V1().VolumeService().GetDefaultVolumeType()
+	volType, sdkerr := vngcloud.VolumeV1.GetDefaultVolumeType(context.Background())
+	if sdkerr != nil {
+		t.Fatalf("Expect nil but got %v", sdkerr)
+	}
+	if volType == nil {
+		t.Fatalf("Expect not nil but got nil")
+	}
 
 	t.Log("Result: ", volType)
-	t.Log("Error: ", sdkerr)
-	t.Log("PASS")
 }
 
-func TestGetVolumeTypeZones(t *ltesting.T) {
+func TestGetVolumeTypeZones(t *testing.T) {
 	vngcloud := validSdkConfig()
-	opt := lsvolume.NewGetVolumeTypeZonesRequest("HCM03-1A")
+	opt := volumev1.NewGetVolumeTypeZonesRequest("HCM03-1A")
 
-	volType, sdkerr := vngcloud.VServerGateway().V1().VolumeService().GetVolumeTypeZones(opt)
+	volType, sdkerr := vngcloud.VolumeV1.GetVolumeTypeZones(context.Background(), opt)
+	if sdkerr != nil {
+		t.Fatalf("Expect nil but got %v", sdkerr)
+	}
+	if volType == nil {
+		t.Fatalf("Expect not nil but got nil")
+	}
 
 	t.Log("Result: ", volType)
-	t.Log("Error: ", sdkerr)
-	t.Log("PASS")
 }
 
-func TestGetVolumeTypes(t *ltesting.T) {
+func TestGetVolumeTypes(t *testing.T) {
 	vngcloud := validSdkConfig()
-	opt := lsvolume.NewListVolumeTypeRequest("0745BE12-9433-4DD4-90A1-384631504EBE")
+	opt := volumev1.NewListVolumeTypeRequest("0745BE12-9433-4DD4-90A1-384631504EBE")
 
-	volType, sdkerr := vngcloud.VServerGateway().V1().VolumeService().GetListVolumeTypes(opt)
+	volType, sdkerr := vngcloud.VolumeV1.GetListVolumeTypes(context.Background(), opt)
+	if sdkerr != nil {
+		t.Fatalf("Expect nil but got %v", sdkerr)
+	}
+	if volType == nil {
+		t.Fatalf("Expect not nil but got nil")
+	}
 
 	t.Log("Result: ", volType)
-	t.Log("Error: ", sdkerr)
-	t.Log("PASS")
 }

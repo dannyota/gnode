@@ -1,16 +1,19 @@
+//go:build integration
+
 package test
 
 import (
-	ltesting "testing"
+	"context"
+	"testing"
 
-	lsnetworkSvcV2 "github.com/vngcloud/vngcloud-go-sdk/v2/vngcloud/services/network/v2"
+	networkv2 "danny.vn/gnode/services/network/v2"
 )
 
-func TestGetSecgroupByIdSuccess(t *ltesting.T) {
-	secgroupId := "secg-d803abe8-2cf9-4b46-b3e7-94d8ab3c94ca"
+func TestGetSecgroupByIDSuccess(t *testing.T) {
+	secgroupID := "secg-d803abe8-2cf9-4b46-b3e7-94d8ab3c94ca"
 	vngcloud := validSdkConfig()
-	opt := lsnetworkSvcV2.NewGetSecgroupByIdRequest(secgroupId)
-	secgroup, err := vngcloud.VServerGateway().V2().NetworkService().GetSecgroupById(opt)
+	opt := networkv2.NewGetSecgroupByIDRequest(secgroupID)
+	secgroup, err := vngcloud.Network.GetSecgroupByID(context.Background(), opt)
 
 	if err != nil {
 		t.Errorf("Expect error to be nil but got %+v", err)
@@ -24,11 +27,11 @@ func TestGetSecgroupByIdSuccess(t *ltesting.T) {
 	t.Log("PASS")
 }
 
-func TestGetSecgroupByIdFailure(t *ltesting.T) {
-	secgroupId := "secg-90d617b4-b893-407b-a9a8-3bd80c177920"
+func TestGetSecgroupByIDFailure(t *testing.T) {
+	secgroupID := "secg-90d617b4-b893-407b-a9a8-3bd80c177920"
 	vngcloud := validSdkConfig()
-	opt := lsnetworkSvcV2.NewGetSecgroupByIdRequest(secgroupId)
-	secgroup, err := vngcloud.VServerGateway().V2().NetworkService().GetSecgroupById(opt)
+	opt := networkv2.NewGetSecgroupByIDRequest(secgroupID)
+	secgroup, err := vngcloud.Network.GetSecgroupByID(context.Background(), opt)
 
 	if err == nil {
 		t.Errorf("Expect error not to be nil but got nil")
@@ -42,11 +45,11 @@ func TestGetSecgroupByIdFailure(t *ltesting.T) {
 	t.Log("PASS")
 }
 
-func TestCreateSecgroupSameNameFailure(t *ltesting.T) {
-	secgroupName := "cuongdm3-temporal"
+func TestCreateSecgroupSameNameFailure(t *testing.T) {
+	secgroupName := "test-secgroup-temporal"
 	vngcloud := validSdkConfig()
-	opt := lsnetworkSvcV2.NewCreateSecgroupRequest(secgroupName, "this is a test")
-	secgroup, err := vngcloud.VServerGateway().V2().NetworkService().CreateSecgroup(opt)
+	opt := networkv2.NewCreateSecgroupRequest(secgroupName, "this is a test")
+	secgroup, err := vngcloud.Network.CreateSecgroup(context.Background(), opt)
 
 	if err == nil {
 		t.Errorf("Expect error not to be nil but got nil")
@@ -60,11 +63,11 @@ func TestCreateSecgroupSameNameFailure(t *ltesting.T) {
 	t.Log("PASS")
 }
 
-func TestCreateSecgroupSuccess(t *ltesting.T) {
-	secgroupName := "cuongdm3-temporal-1"
+func TestCreateSecgroupSuccess(t *testing.T) {
+	secgroupName := "test-secgroup-temporal-1"
 	vngcloud := validSdkConfig()
-	opt := lsnetworkSvcV2.NewCreateSecgroupRequest(secgroupName, "this is a test")
-	secgroup, err := vngcloud.VServerGateway().V2().NetworkService().CreateSecgroup(opt)
+	opt := networkv2.NewCreateSecgroupRequest(secgroupName, "this is a test")
+	secgroup, err := vngcloud.Network.CreateSecgroup(context.Background(), opt)
 
 	if err != nil {
 		t.Errorf("Expect error to be nil but got %+v", err)
@@ -78,11 +81,11 @@ func TestCreateSecgroupSuccess(t *ltesting.T) {
 	t.Log("PASS")
 }
 
-func TestDeleteSecgroupByIdFailure(t *ltesting.T) {
-	secgroupId := "secg-90d617b4-b893-407b-a9a8-3bd80c177920"
+func TestDeleteSecgroupByIDFailure(t *testing.T) {
+	secgroupID := "secg-90d617b4-b893-407b-a9a8-3bd80c177920"
 	vngcloud := validSdkConfig()
-	opt := lsnetworkSvcV2.NewDeleteSecgroupByIdRequest(secgroupId)
-	err := vngcloud.VServerGateway().V2().NetworkService().DeleteSecgroupById(opt)
+	opt := networkv2.NewDeleteSecgroupByIDRequest(secgroupID)
+	err := vngcloud.Network.DeleteSecgroupByID(context.Background(), opt)
 
 	if err == nil {
 		t.Errorf("Expect error not to be nil but got nil")
@@ -92,11 +95,11 @@ func TestDeleteSecgroupByIdFailure(t *ltesting.T) {
 	t.Log("PASS")
 }
 
-func TestDeleteSecgroupByIdSuccess(t *ltesting.T) {
-	secgroupId := "secg-3787f73d-d62b-49ca-96cd-226b7dc8ead4"
+func TestDeleteSecgroupByIDSuccess(t *testing.T) {
+	secgroupID := "secg-3787f73d-d62b-49ca-96cd-226b7dc8ead4"
 	vngcloud := validSdkConfig()
-	opt := lsnetworkSvcV2.NewDeleteSecgroupByIdRequest(secgroupId)
-	err := vngcloud.VServerGateway().V2().NetworkService().DeleteSecgroupById(opt)
+	opt := networkv2.NewDeleteSecgroupByIDRequest(secgroupID)
+	err := vngcloud.Network.DeleteSecgroupByID(context.Background(), opt)
 
 	if err != nil {
 		t.Errorf("Expect error to be nil but got %+v", err)
@@ -106,11 +109,11 @@ func TestDeleteSecgroupByIdSuccess(t *ltesting.T) {
 	t.Log("PASS")
 }
 
-func TestListAllServerBySecgroupIdSuccess(t *ltesting.T) {
-	secgroupId := "secg-1395e86c-9631-4c13-xxxx-e41be5bdaab3"
+func TestListAllServerBySecgroupIDSuccess(t *testing.T) {
+	secgroupID := "secg-1395e86c-9631-4c13-xxxx-e41be5bdaab3"
 	vngcloud := validSdkConfig()
-	opt := lsnetworkSvcV2.NewListAllServersBySecgroupIdRequest(secgroupId)
-	serbvers, err := vngcloud.VServerGateway().V2().NetworkService().ListAllServersBySecgroupId(opt)
+	opt := networkv2.NewListAllServersBySecgroupIDRequest(secgroupID)
+	serbvers, err := vngcloud.Network.ListAllServersBySecgroupID(context.Background(), opt)
 
 	if err != nil {
 		t.Errorf("Expect error to be nil but got %+v", err)
@@ -124,10 +127,10 @@ func TestListAllServerBySecgroupIdSuccess(t *ltesting.T) {
 	t.Log("PASS")
 }
 
-func TestListSecgroupSuccess(t *ltesting.T) {
+func TestListSecgroupSuccess(t *testing.T) {
 	vngcloud := validSdkConfig()
-	opt := lsnetworkSvcV2.NewListSecgroupRequest()
-	secgroups, err := vngcloud.VServerGateway().V2().NetworkService().ListSecgroup(opt.AddUserAgent("test"))
+	opt := networkv2.NewListSecgroupRequest(1, 10)
+	secgroups, err := vngcloud.Network.ListSecgroup(context.Background(), opt)
 
 	if err != nil {
 		t.Errorf("Expect error to be nil but got %+v", err)

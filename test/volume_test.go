@@ -1,19 +1,22 @@
+//go:build integration
+
 package test
 
 import (
-	ltesting "testing"
+	"context"
+	"testing"
 
-	v2 "github.com/vngcloud/vngcloud-go-sdk/v2/vngcloud/services/volume/v2"
+	v2 "danny.vn/gnode/services/volume/v2"
 )
 
-func TestCreateVolumeFailure(t *ltesting.T) {
+func TestCreateVolumeFailure(t *testing.T) {
 	vngcloud := validSdkConfig()
 	opt := v2.NewCreateBlockVolumeRequest(
 		"testsadsadsada",
 		"vtype-7a7a8610-34f5-11ee-be56-0242ac120002",
 		10,
 	)
-	volume, sdkerr := vngcloud.VServerGateway().V2().VolumeService().CreateBlockVolume(opt)
+	volume, sdkerr := vngcloud.Volume.CreateBlockVolume(context.Background(), opt)
 	if sdkerr == nil {
 		t.Fatalf("Expect error but got nil")
 	}
@@ -26,14 +29,15 @@ func TestCreateVolumeFailure(t *ltesting.T) {
 	t.Log("PASS")
 }
 
-func TestCreateVolumeSuccess(t *ltesting.T) {
+func TestCreateVolumeSuccess(t *testing.T) {
 	vngcloud := validSdkConfig()
 	opt := v2.NewCreateBlockVolumeRequest(
-		"cuongdm3-test-tags",
+		"test-volume-tags",
 		"vtype-7a7a8610-34f5-11ee-be56-0242ac120002",
 		20,
-	).WithTags("cuongdm3", "deptrai", "wife", "unknown")
-	volume, sdkerr := vngcloud.VServerGateway().V2().VolumeService().CreateBlockVolume(opt)
+	)
+	opt.Tags = v2.NewVolumeTags("test-key", "test-value", "owner", "sdk-test")
+	volume, sdkerr := vngcloud.Volume.CreateBlockVolume(context.Background(), opt)
 	if sdkerr != nil {
 		t.Fatalf("Expect nil but got %v", sdkerr)
 	}
@@ -46,10 +50,10 @@ func TestCreateVolumeSuccess(t *ltesting.T) {
 	t.Log("PASS")
 }
 
-func TestDeleteVolumeByIdFailure(t *ltesting.T) {
+func TestDeleteVolumeByIDFailure(t *testing.T) {
 	vngcloud := validSdkConfig()
-	opt := v2.NewDeleteBlockVolumeByIdRequest("this-is-fake")
-	sdkerr := vngcloud.VServerGateway().V2().VolumeService().DeleteBlockVolumeById(opt)
+	opt := v2.NewDeleteBlockVolumeByIDRequest("this-is-fake")
+	sdkerr := vngcloud.Volume.DeleteBlockVolumeByID(context.Background(), opt)
 	if sdkerr == nil {
 		t.Fatalf("Expect error but got nil")
 	}
@@ -58,10 +62,10 @@ func TestDeleteVolumeByIdFailure(t *ltesting.T) {
 	t.Log("PASS")
 }
 
-func TestDeleteVolumeByIdSuccess(t *ltesting.T) {
+func TestDeleteVolumeByIDSuccess(t *testing.T) {
 	vngcloud := validSdkConfig()
-	opt := v2.NewDeleteBlockVolumeByIdRequest("vol-51f71146-9c20-4615-a73e-a43a39bf03ea")
-	sdkerr := vngcloud.VServerGateway().V2().VolumeService().DeleteBlockVolumeById(opt)
+	opt := v2.NewDeleteBlockVolumeByIDRequest("vol-51f71146-9c20-4615-a73e-a43a39bf03ea")
+	sdkerr := vngcloud.Volume.DeleteBlockVolumeByID(context.Background(), opt)
 	if sdkerr != nil {
 		t.Fatalf("Expect nil but got %v", sdkerr)
 	}
@@ -70,10 +74,10 @@ func TestDeleteVolumeByIdSuccess(t *ltesting.T) {
 	t.Log("PASS")
 }
 
-func TestListBlockVolumeSuccess(t *ltesting.T) {
+func TestListBlockVolumeSuccess(t *testing.T) {
 	vngcloud := validSdkConfig()
 	opt := v2.NewListBlockVolumesRequest(1, 10)
-	volumes, sdkerr := vngcloud.VServerGateway().V2().VolumeService().ListBlockVolumes(opt)
+	volumes, sdkerr := vngcloud.Volume.ListBlockVolumes(context.Background(), opt)
 	if sdkerr != nil {
 		t.Fatalf("Expect nil but got %v", sdkerr)
 	}
@@ -86,10 +90,11 @@ func TestListBlockVolumeSuccess(t *ltesting.T) {
 	t.Log("PASS")
 }
 
-func TestListBlockVolumeWithNameSuccess(t *ltesting.T) {
+func TestListBlockVolumeWithNameSuccess(t *testing.T) {
 	vngcloud := validSdkConfig()
-	opt := v2.NewListBlockVolumesRequest(1, 10).WithName("pvc-24182151-aa4a-4a55-9572-f551c3d003aa")
-	volumes, sdkerr := vngcloud.VServerGateway().V2().VolumeService().ListBlockVolumes(opt)
+	opt := v2.NewListBlockVolumesRequest(1, 10)
+	opt.Name = "pvc-24182151-aa4a-4a55-9572-f551c3d003aa"
+	volumes, sdkerr := vngcloud.Volume.ListBlockVolumes(context.Background(), opt)
 	if sdkerr != nil {
 		t.Fatalf("Expect nil but got %v", sdkerr)
 	}
@@ -106,10 +111,10 @@ func TestListBlockVolumeWithNameSuccess(t *ltesting.T) {
 	t.Log("PASS")
 }
 
-func TestListBlockVolumeWithFailure(t *ltesting.T) {
+func TestListBlockVolumeWithFailure(t *testing.T) {
 	vngcloud := validSdkConfig()
 	opt := v2.NewListBlockVolumesRequest(1, -10)
-	volumes, sdkerr := vngcloud.VServerGateway().V2().VolumeService().ListBlockVolumes(opt)
+	volumes, sdkerr := vngcloud.Volume.ListBlockVolumes(context.Background(), opt)
 	if sdkerr == nil {
 		t.Fatalf("Expect error but got nil")
 	}
@@ -122,10 +127,10 @@ func TestListBlockVolumeWithFailure(t *ltesting.T) {
 	t.Log("PASS")
 }
 
-func TestGetBlockVolumeByIdFailure(t *ltesting.T) {
+func TestGetBlockVolumeByIDFailure(t *testing.T) {
 	vngcloud := validSdkConfig()
-	opt := v2.NewGetBlockVolumeByIdRequest("vol-17dc6df0-43d3-4ad2-be88-69ddaef2f146")
-	volume, sdkerr := vngcloud.VServerGateway().V2().VolumeService().GetBlockVolumeById(opt)
+	opt := v2.NewGetBlockVolumeByIDRequest("vol-17dc6df0-43d3-4ad2-be88-69ddaef2f146")
+	volume, sdkerr := vngcloud.Volume.GetBlockVolumeByID(context.Background(), opt)
 	if sdkerr == nil {
 		t.Fatalf("Expect error but got nil")
 	}
@@ -138,10 +143,10 @@ func TestGetBlockVolumeByIdFailure(t *ltesting.T) {
 	t.Log("PASS")
 }
 
-func TestGetBlockVolumeByIdSuccess(t *ltesting.T) {
+func TestGetBlockVolumeByIDSuccess(t *testing.T) {
 	vngcloud := validSdkConfig()
-	opt := v2.NewGetBlockVolumeByIdRequest("vol-aa784f76-a13d-4f92-b807-d2df3180e030")
-	volume, sdkerr := vngcloud.VServerGateway().V2().VolumeService().GetBlockVolumeById(opt)
+	opt := v2.NewGetBlockVolumeByIDRequest("vol-aa784f76-a13d-4f92-b807-d2df3180e030")
+	volume, sdkerr := vngcloud.Volume.GetBlockVolumeByID(context.Background(), opt)
 	if sdkerr != nil {
 		t.Fatalf("Expect nil but got %v", sdkerr)
 	}
@@ -154,13 +159,13 @@ func TestGetBlockVolumeByIdSuccess(t *ltesting.T) {
 	t.Log("PASS")
 }
 
-func TestResizeBlockVolumeFailure(t *ltesting.T) {
+func TestResizeBlockVolumeFailure(t *testing.T) {
 	vngcloud := validSdkConfig()
-	opt := v2.NewResizeBlockVolumeByIdRequest(
+	opt := v2.NewResizeBlockVolumeByIDRequest(
 		"vol-ae3fffe5-bd46-475f-bee3-3d5eff4a4b45",
 		"vtype-9f811804-3574-466e-831c-f23d56ca6700",
 		40)
-	volume, sdkerr := vngcloud.VServerGateway().V2().VolumeService().ResizeBlockVolumeById(opt)
+	volume, sdkerr := vngcloud.Volume.ResizeBlockVolumeByID(context.Background(), opt)
 	if sdkerr == nil {
 		t.Fatalf("Expect error but got nil")
 	}
@@ -173,10 +178,10 @@ func TestResizeBlockVolumeFailure(t *ltesting.T) {
 	t.Log("PASS")
 }
 
-func TestGetUnderVolumeIdFailure(t *ltesting.T) {
+func TestGetUnderVolumeIDFailure(t *testing.T) {
 	vngcloud := validSdkConfig()
-	opt := v2.NewGetUnderVolumeIdRequest("vol-ae3fffe5-bd46-475f-besadd")
-	volume, sdkerr := vngcloud.VServerGateway().V2().VolumeService().GetUnderBlockVolumeId(opt)
+	opt := v2.NewGetUnderVolumeIDRequest("vol-ae3fffe5-bd46-475f-besadd")
+	volume, sdkerr := vngcloud.Volume.GetUnderBlockVolumeID(context.Background(), opt)
 	if sdkerr == nil {
 		t.Fatalf("Expect error but got nil")
 	}
@@ -189,10 +194,10 @@ func TestGetUnderVolumeIdFailure(t *ltesting.T) {
 	t.Log("PASS")
 }
 
-func TestGetUnderVolumeIdSuccess(t *ltesting.T) {
+func TestGetUnderVolumeIDSuccess(t *testing.T) {
 	vngcloud := validSdkConfig()
-	opt := v2.NewGetUnderVolumeIdRequest("vol-137f3dfc-9198-4d94-983f-6802e3c39e4f")
-	volume, sdkerr := vngcloud.VServerGateway().V2().VolumeService().GetUnderBlockVolumeId(opt)
+	opt := v2.NewGetUnderVolumeIDRequest("vol-137f3dfc-9198-4d94-983f-6802e3c39e4f")
+	volume, sdkerr := vngcloud.Volume.GetUnderBlockVolumeID(context.Background(), opt)
 	if sdkerr != nil {
 		t.Fatalf("Expect nil but got %v", sdkerr)
 	}
@@ -205,16 +210,18 @@ func TestGetUnderVolumeIdSuccess(t *ltesting.T) {
 	t.Log("PASS")
 }
 
-func TestMigrateBlockVolume(t *ltesting.T) {
+func TestMigrateBlockVolume(t *testing.T) {
 	vtNvme := "vtype-7a7a8610-34f5-11ee-be56-0242ac120002"
 	vtSsd := "vtype-7a7a8610-34f5-11ee-be56-0242ac120002"
 	t.Log(vtSsd, vtNvme)
 
 	vngcloud := validSdkConfig()
-	opt := v2.NewMigrateBlockVolumeByIdRequest(
+	opt := v2.NewMigrateBlockVolumeByIDRequest(
 		"vol-78c26ee6-20b2-45a3-9f0a-e7728349c300",
-		vtSsd).WithConfirm(true).WithAction(v2.ProcessMigrateAction)
-	sdkerr := vngcloud.VServerGateway().V2().VolumeService().MigrateBlockVolumeById(opt)
+		vtSsd)
+	opt.ConfirmMigrate = true
+	opt.Action = v2.ProcessMigrateAction
+	sdkerr := vngcloud.Volume.MigrateBlockVolumeByID(context.Background(), opt)
 
 	t.Log("Error: ", sdkerr)
 	t.Log("PASS")

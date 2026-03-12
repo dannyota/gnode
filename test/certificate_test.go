@@ -1,15 +1,18 @@
+//go:build integration
+
 package test
 
 import (
+	"context"
 	"testing"
 
-	v2 "github.com/vngcloud/vngcloud-go-sdk/v2/vngcloud/services/loadbalancer/v2"
+	v2 "danny.vn/gnode/services/loadbalancer/v2"
 )
 
 func TestListCertificates(t *testing.T) {
 	vngcloud := validSdkConfig()
 	opt := v2.NewListCertificatesRequest()
-	certs, sdkerr := vngcloud.VLBGateway().V2().LoadBalancerService().ListCertificates(opt)
+	certs, sdkerr := vngcloud.LoadBalancer.ListCertificates(context.Background(), opt)
 	if sdkerr != nil {
 		t.Fatalf("Expect nil but got %+v", sdkerr)
 	}
@@ -25,10 +28,10 @@ func TestListCertificates(t *testing.T) {
 	t.Log("PASS")
 }
 
-func TestGetCertificateById(t *testing.T) {
+func TestGetCertificateByID(t *testing.T) {
 	vngcloud := validSdkConfig()
-	opt := v2.NewGetCertificateByIdRequest("secret-84cb7a5e-b949-4f1b-a2e8-d2752e6e1181")
-	cert, sdkerr := vngcloud.VLBGateway().V2().LoadBalancerService().GetCertificateById(opt)
+	opt := v2.NewGetCertificateByIDRequest("secret-84cb7a5e-b949-4f1b-a2e8-d2752e6e1181")
+	cert, sdkerr := vngcloud.LoadBalancer.GetCertificateByID(context.Background(), opt)
 	if sdkerr != nil {
 		t.Fatalf("Expect nil but got %+v", sdkerr)
 	}
@@ -45,12 +48,14 @@ func TestCreateCertificate(t *testing.T) {
 	vngcloud := validSdkConfig()
 
 	opt := v2.NewCreateCertificateRequest(
-		"annd2-haha",
+		"test-certificate",
 		FakeCertificate,
 		v2.ImportOptsTypeOptTLS,
-	).WithPrivateKey(FakePrivateKey)
+	)
+	privateKey := FakePrivateKey
+	opt.PrivateKey = &privateKey
 
-	cert, err := vngcloud.VLBGateway().V2().LoadBalancerService().CreateCertificate(opt)
+	cert, err := vngcloud.LoadBalancer.CreateCertificate(context.Background(), opt)
 	if err != nil {
 		t.Fatalf("Expect nil but got %+v", err)
 	}
@@ -63,10 +68,10 @@ func TestCreateCertificate(t *testing.T) {
 	t.Log("PASS")
 }
 
-func TestDeleteCertificateById(t *testing.T) {
+func TestDeleteCertificateByID(t *testing.T) {
 	vngcloud := validSdkConfig()
-	opt := v2.NewDeleteCertificateByIdRequest(FakeSecretId)
-	err := vngcloud.VLBGateway().V2().LoadBalancerService().DeleteCertificateById(opt)
+	opt := v2.NewDeleteCertificateByIDRequest(FakeSecretID)
+	err := vngcloud.LoadBalancer.DeleteCertificateByID(context.Background(), opt)
 	if err != nil {
 		t.Fatalf("Expect nil but got %+v", err)
 	}

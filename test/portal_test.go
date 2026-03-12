@@ -1,18 +1,22 @@
+//go:build integration
+
 package test
 
 import (
-	ltesting "testing"
+	"context"
+	"errors"
+	"testing"
 
-	lserr "github.com/vngcloud/vngcloud-go-sdk/v2/vngcloud/sdk_error"
-	lsportalV1 "github.com/vngcloud/vngcloud-go-sdk/v2/vngcloud/services/portal/v1"
-	lsportalV2 "github.com/vngcloud/vngcloud-go-sdk/v2/vngcloud/services/portal/v2"
+	"danny.vn/gnode/sdkerror"
+	portalv1 "danny.vn/gnode/services/portal/v1"
+	portalv2 "danny.vn/gnode/services/portal/v2"
 )
 
-func TestGetPortalInfoFailed(t *ltesting.T) {
-	backendProjectId := getValueOfEnv("BACKEND_PROJECT_ID")
+func TestGetPortalInfoFailed(t *testing.T) {
+	backendProjectID := getValueOfEnv("BACKEND_PROJECT_ID")
 	vngcloud := invalidSdkConfig()
-	opt := lsportalV1.NewGetPortalInfoRequest(backendProjectId)
-	portal, err := vngcloud.VServerGateway().V1().PortalService().GetPortalInfo(opt)
+	opt := portalv1.NewGetPortalInfoRequest(backendProjectID)
+	portal, err := vngcloud.PortalV1.GetPortalInfo(context.Background(), opt)
 
 	if err == nil {
 		t.Errorf("Expect error but got nil")
@@ -22,19 +26,24 @@ func TestGetPortalInfoFailed(t *ltesting.T) {
 		t.Errorf("Expect portal to be nil but got %+v", portal)
 	}
 
-	if !err.IsError(lserr.EcAuthenticationFailed) {
-		t.Errorf("Expect error code to be %s but got %s", lserr.EcAuthenticationFailed, err.GetErrorCode())
+	var sdkErr *sdkerror.SdkError
+	if errors.As(err, &sdkErr) {
+		if !sdkErr.IsError(sdkerror.EcAuthenticationFailed) {
+			t.Errorf("Expect error code to be %s but got %s", sdkerror.EcAuthenticationFailed, sdkErr.ErrorCode())
+		}
+	} else {
+		t.Errorf("Expected SdkError")
 	}
 
 	t.Log("RESULT:", err)
 	t.Log("PASS")
 }
 
-func TestGetPortalInfoSuccess(t *ltesting.T) {
-	backendProjectId := getValueOfEnv("BACKEND_PROJECT_ID")
+func TestGetPortalInfoSuccess(t *testing.T) {
+	backendProjectID := getValueOfEnv("BACKEND_PROJECT_ID")
 	vngcloud := validSdkConfig()
-	opt := lsportalV1.NewGetPortalInfoRequest(backendProjectId)
-	portal, err := vngcloud.VServerGateway().V1().PortalService().GetPortalInfo(opt)
+	opt := portalv1.NewGetPortalInfoRequest(backendProjectID)
+	portal, err := vngcloud.PortalV1.GetPortalInfo(context.Background(), opt)
 
 	if err != nil {
 		t.Errorf("Expect error to be nil but got %+v", err)
@@ -48,11 +57,11 @@ func TestGetPortalInfoSuccess(t *ltesting.T) {
 	t.Log("PASS")
 }
 
-func TestGetPortalInfoSuccess2(t *ltesting.T) {
-	backendProjectId := getValueOfEnv("USER_11412_OS_PROJECT_ID")
-	vngcloud := validUser11412SdkConfig()
-	opt := lsportalV1.NewGetPortalInfoRequest(backendProjectId)
-	portal, err := vngcloud.VServerGateway().V1().PortalService().GetPortalInfo(opt)
+func TestGetPortalInfoSuccess2(t *testing.T) {
+	backendProjectID := getValueOfEnv("TARGET_USER_OS_PROJECT_ID")
+	vngcloud := validSuperWithTargetProjectSdkConfig()
+	opt := portalv1.NewGetPortalInfoRequest(backendProjectID)
+	portal, err := vngcloud.PortalV1.GetPortalInfo(context.Background(), opt)
 
 	if err != nil {
 		t.Errorf("Expect error to be nil but got %+v", err)
@@ -66,11 +75,11 @@ func TestGetPortalInfoSuccess2(t *ltesting.T) {
 	t.Log("PASS")
 }
 
-func TestGetPortalInfoFailure(t *ltesting.T) {
-	backendProjectId := getValueOfEnv("FAKE_BACKEND_PROJECT_ID")
+func TestGetPortalInfoFailure(t *testing.T) {
+	backendProjectID := getValueOfEnv("FAKE_BACKEND_PROJECT_ID")
 	vngcloud := validSdkConfig()
-	opt := lsportalV1.NewGetPortalInfoRequest(backendProjectId)
-	portal, err := vngcloud.VServerGateway().V1().PortalService().GetPortalInfo(opt)
+	opt := portalv1.NewGetPortalInfoRequest(backendProjectID)
+	portal, err := vngcloud.PortalV1.GetPortalInfo(context.Background(), opt)
 
 	if err == nil {
 		t.Errorf("Expect error to be nil but got %+v", err)
@@ -84,9 +93,9 @@ func TestGetPortalInfoFailure(t *ltesting.T) {
 	t.Log("PASS")
 }
 
-func TestListAllQuotaSuccess(t *ltesting.T) {
+func TestListAllQuotaSuccess(t *testing.T) {
 	vngcloud := validSdkConfig()
-	quotas, err := vngcloud.VServerGateway().V2().PortalService().ListAllQuotaUsed()
+	quotas, err := vngcloud.Portal.ListAllQuotaUsed(context.Background())
 
 	if err != nil {
 		t.Errorf("Expect error to be nil but got %+v", err)
@@ -100,10 +109,10 @@ func TestListAllQuotaSuccess(t *ltesting.T) {
 	t.Log("PASS")
 }
 
-func TestGetQuotaByNameFailure(t *ltesting.T) {
+func TestGetQuotaByNameFailure(t *testing.T) {
 	vngcloud := validSdkConfig()
-	opt := lsportalV2.NewGetQuotaByNameRequest("fake-quota-name")
-	quota, err := vngcloud.VServerGateway().V2().PortalService().GetQuotaByName(opt)
+	opt := portalv2.NewGetQuotaByNameRequest("fake-quota-name")
+	quota, err := vngcloud.Portal.GetQuotaByName(context.Background(), opt)
 
 	if err == nil {
 		t.Errorf("Expect error but got nil")
@@ -117,10 +126,10 @@ func TestGetQuotaByNameFailure(t *ltesting.T) {
 	t.Log("PASS")
 }
 
-func TestGetQuotaByNamePass(t *ltesting.T) {
+func TestGetQuotaByNamePass(t *testing.T) {
 	vngcloud := validSdkConfig()
-	opt := lsportalV2.NewGetQuotaByNameRequest(lsportalV2.QtVolumeAttachLimit)
-	quota, err := vngcloud.VServerGateway().V2().PortalService().GetQuotaByName(opt)
+	opt := portalv2.NewGetQuotaByNameRequest(portalv2.QtVolumeAttachLimit)
+	quota, err := vngcloud.Portal.GetQuotaByName(context.Background(), opt)
 
 	if err != nil {
 		t.Errorf("Expect error to be nil but got %+v", err)
@@ -134,9 +143,9 @@ func TestGetQuotaByNamePass(t *ltesting.T) {
 	t.Log("PASS")
 }
 
-func TestListProjects(t *ltesting.T) {
+func TestListProjects(t *testing.T) {
 	vngcloud := validSdkConfig()
-	projects, err := vngcloud.VServerGateway().V1().PortalService().ListProjects(lsportalV1.NewListProjectsRequest())
+	projects, err := vngcloud.PortalV1.ListProjects(context.Background(), portalv1.NewListProjectsRequest())
 	if err != nil {
 		t.Log("Error: ", err)
 	}
@@ -144,9 +153,9 @@ func TestListProjects(t *ltesting.T) {
 	t.Log("Result: ", projects.At(0))
 }
 
-func TestListPortalUser11412(t *ltesting.T) {
-	vngcloud := validUser11412()
-	projects, err := vngcloud.VServerGateway().V1().PortalService().ListProjects(lsportalV1.NewListProjectsRequest())
+func TestListPortalTargetUser(t *testing.T) {
+	vngcloud := validTargetUserSdkConfig()
+	projects, err := vngcloud.PortalV1.ListProjects(context.Background(), portalv1.NewListProjectsRequest())
 	if err != nil {
 		t.Log("Error: ", err)
 	}
@@ -154,9 +163,9 @@ func TestListPortalUser11412(t *ltesting.T) {
 	t.Log("Result: ", projects.At(0))
 }
 
-func TestListZones(t *ltesting.T) {
+func TestListZones(t *testing.T) {
 	vngcloud := validSdkConfig()
-	zones, err := vngcloud.VServerGateway().V1().PortalService().ListZones()
+	zones, err := vngcloud.PortalV1.ListZones(context.Background())
 	if err != nil {
 		t.Log("Error: ", err)
 	}

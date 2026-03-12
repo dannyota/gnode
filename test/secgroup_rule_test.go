@@ -1,23 +1,26 @@
+//go:build integration
+
 package test
 
 import (
-	ltesting "testing"
+	"context"
+	"testing"
 
-	lsnetworkSvcV2 "github.com/vngcloud/vngcloud-go-sdk/v2/vngcloud/services/network/v2"
+	networkv2 "danny.vn/gnode/services/network/v2"
 )
 
-func TestCreateSecgroupRuleSuccess(t *ltesting.T) {
+func TestCreateSecgroupRuleSuccess(t *testing.T) {
 	vngcloud := validSdkConfig()
-	opt := lsnetworkSvcV2.NewCreateSecgroupRuleRequest(
-		lsnetworkSvcV2.SecgroupRuleDirectionIngress,
-		lsnetworkSvcV2.SecgroupRuleEtherTypeIPv4,
-		lsnetworkSvcV2.SecgroupRuleProtocolTCP,
+	opt := networkv2.NewCreateSecgroupRuleRequest(
+		networkv2.SecgroupRuleDirectionIngress,
+		networkv2.SecgroupRuleEtherTypeIPv4,
+		networkv2.SecgroupRuleProtocolTCP,
 		6444, 6450,
 		"0.0.0.0",
 		"secg-f5a2de4d-f8a2-4269-bcba-7c50f09ee838",
 		"test2",
 	)
-	secgroupRule, err := vngcloud.VServerGateway().V2().NetworkService().CreateSecgroupRule(opt)
+	secgroupRule, err := vngcloud.Network.CreateSecgroupRule(context.Background(), opt)
 
 	if err != nil {
 		t.Fatalf("Expect error to be nil but got %+v", err)
@@ -31,18 +34,18 @@ func TestCreateSecgroupRuleSuccess(t *ltesting.T) {
 	t.Log("PASS")
 }
 
-func TestCreateSecgroupRuleFailure(t *ltesting.T) {
+func TestCreateSecgroupRuleFailure(t *testing.T) {
 	vngcloud := validSdkConfig()
-	opt := lsnetworkSvcV2.NewCreateSecgroupRuleRequest(
-		lsnetworkSvcV2.SecgroupRuleDirectionIngress,
-		lsnetworkSvcV2.SecgroupRuleEtherTypeIPv4,
-		lsnetworkSvcV2.SecgroupRuleProtocolTCP,
+	opt := networkv2.NewCreateSecgroupRuleRequest(
+		networkv2.SecgroupRuleDirectionIngress,
+		networkv2.SecgroupRuleEtherTypeIPv4,
+		networkv2.SecgroupRuleProtocolTCP,
 		6443, 6443,
 		"0.0.0.0",
 		"secg-f5a2de4d-f8a2-4269-bcba-7c50f09ee840",
 		"test",
 	)
-	secgroupRule, err := vngcloud.VServerGateway().V2().NetworkService().CreateSecgroupRule(opt)
+	secgroupRule, err := vngcloud.Network.CreateSecgroupRule(context.Background(), opt)
 
 	if err == nil {
 		t.Errorf("Expect error not to be nil but got nil")
@@ -56,10 +59,10 @@ func TestCreateSecgroupRuleFailure(t *ltesting.T) {
 	t.Log("PASS")
 }
 
-func TestDeleteSecgroupRuleFailure(t *ltesting.T) {
+func TestDeleteSecgroupRuleFailure(t *testing.T) {
 	vngcloud := validSdkConfig()
-	opt := lsnetworkSvcV2.NewDeleteSecgroupRuleByIdRequest("secr-8c44dc7f-3916-4952-8a01-884ad9360f00")
-	err := vngcloud.VServerGateway().V2().NetworkService().DeleteSecgroupRuleById(opt)
+	opt := networkv2.NewDeleteSecgroupRuleByIDRequest("secr-8c44dc7f-3916-4952-8a01-884ad9360f00")
+	err := vngcloud.Network.DeleteSecgroupRuleByID(context.Background(), opt)
 
 	if err == nil {
 		t.Errorf("Expect error not to be nil but got nil")
@@ -69,10 +72,10 @@ func TestDeleteSecgroupRuleFailure(t *ltesting.T) {
 	t.Log("PASS")
 }
 
-func TestDeleteSecgroupRuleSuccess(t *ltesting.T) {
+func TestDeleteSecgroupRuleSuccess(t *testing.T) {
 	vngcloud := validSdkConfig()
-	opt := lsnetworkSvcV2.NewDeleteSecgroupRuleByIdRequest("secr-d8c83235-93ae-4de1-85c2-365a32494121")
-	err := vngcloud.VServerGateway().V2().NetworkService().DeleteSecgroupRuleById(opt)
+	opt := networkv2.NewDeleteSecgroupRuleByIDRequest("secr-d8c83235-93ae-4de1-85c2-365a32494121")
+	err := vngcloud.Network.DeleteSecgroupRuleByID(context.Background(), opt)
 
 	if err != nil {
 		t.Fatalf("Expect error to be nil but got %+v", err)
@@ -82,10 +85,10 @@ func TestDeleteSecgroupRuleSuccess(t *ltesting.T) {
 	t.Log("PASS")
 }
 
-func TestListSecgroupRulesBySecgroupIdFailure(t *ltesting.T) {
+func TestListSecgroupRulesBySecgroupIDFailure(t *testing.T) {
 	vngcloud := validSdkConfig()
-	opt := lsnetworkSvcV2.NewListSecgroupRulesBySecgroupIdRequest("secg-f5a2de4d-f8a2-4269-bcba-7c50f09ee840")
-	rules, err := vngcloud.VServerGateway().V2().NetworkService().ListSecgroupRulesBySecgroupId(opt)
+	opt := networkv2.NewListSecgroupRulesBySecgroupIDRequest("secg-f5a2de4d-f8a2-4269-bcba-7c50f09ee840")
+	rules, err := vngcloud.Network.ListSecgroupRulesBySecgroupID(context.Background(), opt)
 
 	if err != nil {
 		t.Fatalf("Expect error to be nil but got %+v", err)
@@ -99,10 +102,10 @@ func TestListSecgroupRulesBySecgroupIdFailure(t *ltesting.T) {
 	t.Log("PASS")
 }
 
-func TestListSecgroupRulesBySecgroupIdSuccess(t *ltesting.T) {
+func TestListSecgroupRulesBySecgroupIDSuccess(t *testing.T) {
 	vngcloud := validSdkConfig()
-	opt := lsnetworkSvcV2.NewListSecgroupRulesBySecgroupIdRequest("secg-f5a2de4d-f8a2-4269-bcba-7c50f09ee838")
-	rules, err := vngcloud.VServerGateway().V2().NetworkService().ListSecgroupRulesBySecgroupId(opt)
+	opt := networkv2.NewListSecgroupRulesBySecgroupIDRequest("secg-f5a2de4d-f8a2-4269-bcba-7c50f09ee838")
+	rules, err := vngcloud.Network.ListSecgroupRulesBySecgroupID(context.Background(), opt)
 
 	if err != nil {
 		t.Fatalf("Expect error to be nil but got %+v", err)
