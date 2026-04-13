@@ -5,7 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"io"
-	"log"
+	"log/slog"
 	"net/http"
 	"strings"
 	"sync"
@@ -224,7 +224,7 @@ func (hc *HTTPClient) handleResponse(ctx context.Context, url string, resp *http
 		return resp, sdkerror.ErrorHandler(err)
 	}
 
-	log.Printf("[sdk] %s %s → %d (%d bytes)", strings.ToUpper(string(preq.method)), url, resp.StatusCode, len(bodyBytes))
+	slog.Debug("sdk request", "method", strings.ToUpper(string(preq.method)), "url", url, "status", resp.StatusCode, "bytes", len(bodyBytes))
 
 	if sdkErr := hc.handleStatusCode(ctx, url, resp, preq); sdkErr != nil {
 		return nil, sdkErr

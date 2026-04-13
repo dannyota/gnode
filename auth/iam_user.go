@@ -9,7 +9,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"log"
+	"log/slog"
 	"net/http"
 	"net/http/cookiejar"
 	"net/url"
@@ -82,12 +82,12 @@ func (a *IAMUserAuth) login(ctx context.Context) (accessToken string, expiresAt 
 	)
 
 	step := time.Now()
-	log.Printf("[auth] GET login page %s", loginURL)
+	slog.Debug("auth: GET login page", "url", loginURL)
 	pageBody, err := doGet(ctx, client, loginURL)
 	if err != nil {
 		return "", 0, fmt.Errorf("auth: GET login page: %w", err)
 	}
-	log.Printf("[auth] GET login page OK (%v, %d bytes)", time.Since(step), len(pageBody))
+	slog.Debug("auth: GET login page OK", "elapsed", time.Since(step), "bytes", len(pageBody))
 
 	csrfToken := extractCSRFToken(string(pageBody))
 	if csrfToken == "" {
@@ -103,12 +103,12 @@ func (a *IAMUserAuth) login(ctx context.Context) (accessToken string, expiresAt 
 	}
 
 	step = time.Now()
-	log.Printf("[auth] POST login credentials")
+	slog.Debug("auth: POST login credentials")
 	location, respBody, err := doPostForm(ctx, client, loginURL, formData)
 	if err != nil {
 		return "", 0, fmt.Errorf("auth: POST login: %w", err)
 	}
-	log.Printf("[auth] POST login OK (%v, location=%q)", time.Since(step), location)
+	slog.Debug("auth: POST login OK", "elapsed", time.Since(step), "location", location)
 	if location == "" {
 		return "", 0, fmt.Errorf("auth: login failed (no redirect, response body: %s)", truncate(respBody, 500))
 	}
@@ -119,12 +119,12 @@ func (a *IAMUserAuth) login(ctx context.Context) (accessToken string, expiresAt 
 			return "", 0, fmt.Errorf("auth: 2FA required but no TOTPProvider configured")
 		}
 		step = time.Now()
-		log.Printf("[auth] 2FA required, handling...")
+		slog.Debug("auth: 2FA required, handling")
 		location, err = a.handle2FA(ctx, client, location)
 		if err != nil {
 			return "", 0, err
 		}
-		log.Printf("[auth] 2FA OK (%v, location=%q)", time.Since(step), location)
+		slog.Debug("auth: 2FA OK", "elapsed", time.Since(step), "location", location)
 	}
 
 	// Extract auth code from redirect
@@ -135,12 +135,12 @@ func (a *IAMUserAuth) login(ctx context.Context) (accessToken string, expiresAt 
 
 	// Exchange code for token
 	step = time.Now()
-	log.Printf("[auth] exchanging auth code for token at %s", tokenURL)
+	slog.Debug("auth: exchanging auth code for token", "url", tokenURL)
 	token, err := exchangeToken(ctx, client, authCode, verifier)
 	if err != nil {
 		return "", 0, err
 	}
-	log.Printf("[auth] token exchange OK (%v, expires_in=%ds)", time.Since(step), token.ExpiresIn)
+	slog.Debug("auth: token exchange OK", "elapsed", time.Since(step), "expires_in", token.ExpiresIn)
 
 	expiresAt = time.Now().Add(time.Duration(token.ExpiresIn) * time.Second).UnixNano()
 	return token.AccessToken, expiresAt, nil
